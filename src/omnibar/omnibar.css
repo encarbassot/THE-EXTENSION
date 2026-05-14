@@ -1,0 +1,760 @@
+:host {
+  all: initial;
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+  --bg:            #0a0a0a;
+  --surface:       #111;
+  --surface-raised:#1a1a1a;
+  --border:        #2a2a2a;
+  --text:          #e0e0e0;
+  --text-muted:    #6b7280;
+  --accent:        #ffe225;
+  --accent-dim:    rgba(255, 226, 37, 0.08);
+  --danger:        #ef4444;
+  --purple:        #a855f7;
+  --purple-dim:    rgba(168, 85, 247, 0.12);
+
+  /* ── elio-react-components token bridge ── */
+  --elio-primary:        var(--accent);
+  --elio-primary-dim:    var(--accent-dim);
+  --elio-primary-border: rgba(255, 226, 37, 0.3);
+  --elio-danger:         var(--danger);
+  --elio-bg:             var(--bg);
+  --elio-surface:        var(--surface-raised);
+  --elio-surface-raised: var(--surface-raised);
+  --elio-border:         var(--border);
+  --elio-text:           var(--text);
+  --elio-text-muted:     var(--text-muted);
+  --elio-radius:         3px;
+  --elio-radius-sm:      2px;
+  --elio-font:           ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+  --elio-transition:     0.12s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 16vh;
+}
+
+.modal-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 640px;
+  gap: 6px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 640px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+  animation: modal-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);   }
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mode-badge {
+  font-size: 10px;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid rgba(255, 226, 37, 0.3);
+  border-radius: 2px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  caret-color: var(--accent);
+  min-width: 0;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.clear-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.clear-btn:hover {
+  color: var(--text);
+}
+
+.results {
+  max-height: 320px;
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.result-item:hover {
+  background: var(--accent-dim);
+  color: var(--text);
+}
+
+.result-item.selected {
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 196, 225, 0.10)  0px,
+    rgba(245, 193, 28, 0.22) 200px,
+    rgba(78, 210, 200, 0.12) 400px,
+    rgba(245, 193, 28, 0.18) 600px,
+    rgba(0, 196, 225, 0.10)  800px
+  );
+  background-size: 800px 100%;
+  animation: sel-wave 2.2s linear infinite;
+  color: var(--text);
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+
+.result-icon {
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.result-main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-main strong {
+  color: var(--text);
+}
+
+.result-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.result-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-value {
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.result-lang {
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 4px;
+}
+
+.empty-state {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.stub-state {
+  padding: 20px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.stub-icon {
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.footer-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+kbd {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 4px;
+  font-family: inherit;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.loading {
+  padding: 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.error-row {
+  padding: 10px 16px;
+  color: var(--danger);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Context popup — floats above the modal ──────────────────────────────── */
+
+.context-popup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: rgba(10, 10, 10, 0.92);
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+  animation: popup-drop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.context-popup--from-page {
+  border-color: rgba(168, 85, 247, 0.35);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(168, 85, 247, 0.10);
+}
+
+@keyframes popup-drop {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)      scale(1);   }
+}
+
+.context-popup-label {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 5px;
+}
+
+.context-popup--from-page .context-popup-label {
+  color: rgba(192, 132, 252, 0.75);
+  background: rgba(192, 132, 252, 0.08);
+  border-color: rgba(192, 132, 252, 0.22);
+}
+
+.context-popup-text {
+  flex: 1;
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  opacity: 0.85;
+  font-style: italic;
+}
+
+.context-popup-action {
+  background: var(--accent-dim);
+  border: 1px solid rgba(255, 226, 37, 0.28);
+  border-radius: 2px;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 10px;
+  padding: 2px 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+.context-popup-action:hover { opacity: 0.75; }
+
+.context-popup-dismiss {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.context-popup-dismiss:hover { color: #ef4444; }
+
+
+
+/* ── Translate lang row ── */
+
+.translate-lang-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.translate-arrow {
+  color: var(--accent);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.translate-textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  caret-color: var(--accent);
+  padding: 12px 16px;
+  resize: none;
+  line-height: 1.5;
+}
+
+.translate-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.translate-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: background 0.1s;
+}
+
+.translate-result:hover {
+  background: var(--accent-dim);
+}
+
+.translate-result-lang {
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.translate-result-text {
+  flex: 1;
+  color: var(--accent);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.translate-inject-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.translate-inject-key {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-size: 10px;
+  color: var(--accent);
+  font-family: inherit;
+}
+
+.translate-inject-sep {
+  opacity: 0.3;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   Selection Overlay — highlight rects + mirror card
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+
+@keyframes sel-rect-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes sel-wave {
+  from { background-position: 0px    0; }
+  to   { background-position: 800px  0; }
+}
+
+/* ── Selection cursors — start/end indicators ────────────────────────────── */
+
+.sel-cursor {
+  position: fixed;
+  width: 2px;
+  pointer-events: none;
+  z-index: 2147483647;
+  border-radius: 1px;
+  transition:
+    left   0.1s cubic-bezier(0.25, 1, 0.5, 1),
+    top    0.1s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.1s ease-out;
+  animation: sel-rect-in 0.18s ease-out both;
+}
+
+.sel-cursor--start {
+  background: linear-gradient(to bottom,
+    rgba(245, 193, 28, 0.95),
+    rgba(0,   196, 225, 0.6));
+}
+
+.sel-cursor--end {
+  background: linear-gradient(to bottom,
+    rgba(0,   196, 225, 0.95),
+    rgba(245, 193, 28, 0.6));
+}
+
+/* ── Mirror card ─────────────────────────────────────────────────────────── */
+
+.sel-mirror {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+  font-size: 12px;
+  color: #e0e0e0;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.65);
+  overflow: hidden;
+  transition: opacity 0.2s ease;
+}
+
+/* Bar variant: allow SVG mana border to bleed outside */
+.sel-mirror--bar {
+  overflow: visible;
+}
+
+/* Inner content still needs radius clipping — wrap actions in it */
+.sel-mirror--bar .sel-mirror-actions,
+.sel-mirror--bar .sel-tts-row {
+  border-radius: 0;
+}
+
+.sel-mirror--visible {
+  animation: sel-mirror-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sel-mirror--flying {
+  pointer-events: none;
+  animation: sel-mirror-fly 0.38s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+
+.sel-mirror--dragging {
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(168, 85, 247, 0.4);
+}
+
+.sel-mirror--dragging .sel-mirror-actions {
+  cursor: grabbing;
+}
+
+@keyframes sel-mirror-pop {
+  from { transform: scale(0.96) translateY(4px); opacity: 0; }
+  to   { transform: scale(1)    translateY(0); }
+}
+
+@keyframes sel-mirror-fly {
+  0%   { opacity: 1;   transform: scale(1)   translateY(0);    }
+  50%  { opacity: 0.6; transform: scale(0.7) translateY(-52px); }
+  100% { opacity: 0;   transform: scale(0.3) translateY(-96px); }
+}
+
+/* ── Top action bar — HEIGHT MUST MATCH TOP_BAR_H in SelectionOverlay.tsx (30px) */
+
+.sel-mirror-actions {
+  display: flex;
+  align-items: stretch;
+  height: 30px;
+  background: #0e0e0e;
+  cursor: grab;
+  user-select: none;
+}
+
+.sel-mirror-actions--vert {
+  flex-direction: column;
+  height: auto;
+  width: 30px;
+}
+
+.sel-mirror-actions--vert .sel-icon-btn {
+  width: 30px;
+  height: 34px;
+  border-right: none;
+  border-bottom: 1px solid #1c1c1c;
+}
+
+.sel-mirror-actions--vert .sel-icon-btn:last-child {
+  border-bottom: none;
+}
+
+/* ── Icon buttons — same DNA as link card .ylc-icon-btn ─────────────────── */
+
+.sel-icon-btn {
+  width: 34px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid #1c1c1c;
+  border-radius: 0;
+  color: #a855f7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.1s, color 0.1s;
+}
+
+.sel-icon-btn:last-child {
+  border-right: none;
+}
+
+.sel-icon-btn:hover {
+  background: #1a1a1a;
+}
+
+.sel-icon-btn--flash {
+  color: #22c55e;
+}
+
+/* Close — leftmost, red on hover */
+.sel-icon-btn--close {
+  color: #6b7280;
+  font-size: 10px;
+}
+
+.sel-icon-btn--close:hover {
+  background: #1a0505;
+  color: #ef4444;
+}
+
+/* Send to omnibar — yellow accent */
+.sel-icon-btn--send {
+  color: #ffe225;
+}
+
+.sel-icon-btn--send:hover {
+  background: rgba(255, 226, 37, 0.08);
+  color: #ffe225;
+}
+
+.sel-icon-btn--active {
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.1);
+}
+
+/* ── TTS progress row ────────────────────────────────────────────────────── */
+
+.sel-tts-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 4px;
+  height: 24px;
+  border-top: 1px solid #1c1c1c;
+  background: #0a0a0a;
+}
+
+.sel-tts-playpause {
+  all: unset;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  background: transparent;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #a855f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.1s, color 0.1s;
+}
+
+.sel-tts-playpause:hover {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.4);
+}
+
+.sel-tts-track {
+  flex: 1;
+  height: 3px;
+  background: #2a2a2a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sel-tts-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00c4e1, #f5c11c, #00c4e1);
+  background-size: 200% 100%;
+  animation: sel-wave 2s linear infinite;
+  border-radius: 2px;
+  transition: width 0.15s linear;
+}
+
+/* ── Editable text area ──────────────────────────────────────────────────── */
+/* Font metrics come from inlined styles. padding-top = TEXT_PAD_Y (6px).   */
+
+.sel-mirror-text {
+  display: block;
+  padding: 6px 12px 10px;
+  color: rgba(224, 224, 224, 0.95);
+  outline: none;
+  cursor: text;
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  user-select: text;
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.08) transparent;
+}
+
+/* Highlighted (originally selected) portion */
+.sel-mark {
+  background: rgba(192, 132, 252, 0.28);
+  border-radius: 2px;
+  padding: 0 1px;
+  color: inherit;
+  font: inherit;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+.sel-mirror-footer {
+  padding: 4px 12px 6px;
+  border-top: 1px solid #1c1c1c;
+  background: #0e0e0e;
+}
+
+.sel-mirror-meta {
+  font-size: 10px;
+  color: #4b5563;
+  letter-spacing: 0.04em;
+  font-family: ui-monospace, 'Cascadia Code', monospace;
+}
+
+/* ── Ghost word chips ────────────────────────────────────────────────────── */
+/* Rendered inline inside .sel-mirror-text, adjacent to .sel-mark.           */
+
+.sel-ghost-chip {
+  display: inline;
+  color: rgba(192, 132, 252, 0.38);
+  cursor: pointer;
+  border-radius: 2px;
+  padding: 0 1px;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  text-decoration-color: rgba(192, 132, 252, 0.28);
+  transition: color 0.12s, background 0.12s, text-decoration-color 0.12s;
+}
+
+.sel-ghost-chip:hover {
+  color: rgba(192, 132, 252, 0.9);
+  background: rgba(192, 132, 252, 0.14);
+  text-decoration-color: rgba(192, 132, 252, 0.55);
+}

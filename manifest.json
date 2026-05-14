@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Yggdrasil Bifrost",
+  "version": "0.1.6",
+  "description": "Omnibar for every page — part of the Yggdrasil suite",
+  "permissions": ["tabs", "history", "activeTab", "scripting", "storage", "offscreen"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "src/background/service-worker.ts",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/index.ts"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-omnibar": {
+      "suggested_key": {
+        "default": "Ctrl+K",
+        "mac": "Command+K"
+      },
+      "description": "Toggle Bifrost omnibar"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["ort/*"],
+      "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["src/editor/editor.html"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "action": {
+    "default_title": "Bifrost settings",
+    "default_popup": "src/popup/popup.html"
+  }
+}
